@@ -149,6 +149,8 @@ p .link { padding: 2px 0; background-size: 100% 1px; }
 .feature-text p { margin-top: 22px; color: var(--soft); }
 .feature-text .note { color: var(--muted); }
 .feature-text .button { margin-top: 30px; }
+.home-board { aspect-ratio: 1.45; }
+.home-board > div { display: flex; height: 100%; }
 .home-chess .board-3d { width: 100%; height: auto; aspect-ratio: 1.45; }
 .home-week canvas { width: 100%; aspect-ratio: 1.6; }
 .home-chess, .home-week { position: relative; }

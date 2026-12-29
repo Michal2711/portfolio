@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { integer } from '../../lib/format';
 import { prefersStill } from '../../lib/useCanvas';
+import { Board2D } from './Board2D';
 import Board3DView from './Board3DView';
 import { Game } from './engine/game';
 import { emptyScene, type Pose, type Scene } from './scene';
@@ -10,6 +11,7 @@ const POSE: Pose = [-32, 36, 20.5];
 const DEPTH = 3;
 const LONGEST_GAME = 60;
 const SECONDS_PER_MOVE = 2.4;
+const LABEL = 'Partia szachów, w której silnik gra sam ze sobą';
 
 const sceneOf = (game: Game): Scene => ({ ...emptyScene(Int8Array.from(game.board.squares)), lastMove: game.lastMove });
 
@@ -25,6 +27,7 @@ export default function HomeChess() {
   const root = useRef<HTMLDivElement>(null);
   const [scene, setScene] = useState<Scene>(() => emptyScene(new Game().board.squares));
   const [counts, setCounts] = useState<{ minimax: number; alphabeta: number } | null>(null);
+  const [has3D, setHas3D] = useState(true);
   const [hasFailed, setHasFailed] = useState(false);
 
   useEffect(() => {
@@ -72,7 +75,13 @@ export default function HomeChess() {
 
   return (
     <div class="home-chess" ref={root}>
-      <Board3DView scene={scene} pose={POSE} label="Partia szachów, w której silnik gra sam ze sobą" />
+      {has3D ? (
+        <Board3DView scene={scene} pose={POSE} label={LABEL} onUnavailable={() => setHas3D(false)} />
+      ) : (
+        <div class="home-board" role="img" aria-label={LABEL}>
+          <div inert><Board2D scene={scene} onTap={() => {}} /></div>
+        </div>
+      )}
       {!hasFailed && (
         <dl class="comparison">
           <div><dt>Minimax</dt><dd>{counts ? integer(counts.minimax) : '…'}</dd></div>

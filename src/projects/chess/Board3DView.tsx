@@ -33,6 +33,8 @@ export default function Board3DView(props: Props) {
         await document.fonts?.load('500 40px "JetBrains Mono"');
         created = await Board3D.create(canvas.current!, latest.current.pose);
         if (isGone) return created.dispose();
+        // The graphics driver can take the 3D view away at any time.
+        canvas.current!.addEventListener('webglcontextlost', () => { if (!isGone) latest.current.onUnavailable?.(); });
         if (latest.current.onTap) created.listen((squares) => latest.current.onTap?.(squares));
         setBoard(created);
       })
