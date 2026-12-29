@@ -1,0 +1,74 @@
+---
+import { profile } from '../data/profile';
+import { liveProjects, projectPath } from '../data/projects';
+
+const path = Astro.url.pathname;
+const file = profile.name.normalize('NFD').replace(/ł/g, 'l').replace(/[^\w ]/g, '').toLowerCase().replace(/ /g, '_');
+const isHome = path === '/' || path === '/index.html';
+const targets = [
+  ...liveProjects.map((project) => ({ name: project.title, hint: project.hint, href: projectPath(project), keywords: project.keywords })),
+  { name: 'Umiejętności', hint: 'kod', href: '/index.html#umiejetnosci', keywords: 'umiejętności kod python algorytmy uczenie' },
+  { name: 'Kontakt', hint: 'github', href: '/index.html#kontakt', keywords: 'kontakt mail github rozmowa' },
+];
+---
+
+<header class="top">
+  <a class="tab" href="/index.html" aria-current={isHome ? 'page' : undefined}>{file}.py</a>
+  <nav aria-label="Projekty">
+    {liveProjects.map((project) => (
+      <a class="tab" href={projectPath(project)} aria-current={path.includes(project.slug) ? 'page' : undefined}>{project.tab}</a>
+    ))}
+  </nav>
+  <button type="button" class="tab" id="jump-open" aria-haspopup="dialog">
+    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="7" cy="7" r="4.6"></circle><path d="M10.5 10.5L14 14"></path></svg>
+    <span>Skocz do</span>
+  </button>
+</header>
+
+<dialog class="jump" id="jump" aria-label="Skocz do">
+  <div class="jump-search">
+    <input type="text" id="jump-query" placeholder="Projekt albo technologia" aria-label="Szukaj na stronie" autocomplete="off" />
+    <form method="dialog"><button>Esc</button></form>
+  </div>
+  <ul>
+    {targets.map(({ name, hint, href, keywords }) => (
+      <li data-keywords={`${name} ${keywords}`.toLowerCase()}><a href={href}><span>{name}</span><span class="mono">{hint}</span></a></li>
+    ))}
+  </ul>
+  <p id="jump-empty" hidden>Nic takiego tu nie ma. Spróbuj „Python” albo „szachy”.</p>
+</dialog>
+
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('#jump')!;
+  const query = document.querySelector<HTMLInputElement>('#jump-query')!;
+  const empty = document.querySelector<HTMLElement>('#jump-empty')!;
+  const items = [...dialog.querySelectorAll('li')];
+
+  const filter = (): void => {
+    const words = query.value.trim().toLowerCase().split(/\s+/);
+    for (const item of items) item.hidden = !words.every((word) => item.dataset.keywords!.includes(word));
+    empty.hidden = items.some((item) => !item.hidden);
+  };
+  const open = (): void => {
+    if (dialog.open) return;
+    query.value = '';
+    filter();
+    dialog.showModal();
+    query.focus();
+  };
+
+  document.querySelector('#jump-open')!.addEventListener('click', open);
+  query.addEventListener('input', filter);
+  query.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter') items.find((item) => !item.hidden)?.querySelector('a')?.click();
+  });
+  dialog.addEventListener('click', (event) => {
+    if (event.target === dialog || (event.target as Element).closest('a')) dialog.close();
+  });
+  addEventListener('keydown', (event) => {
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+      event.preventDefault();
+      open();
+    }
+  });
+</script>

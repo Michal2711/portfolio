@@ -1,0 +1,74 @@
+---
+import NextProject from '../../components/NextProject.astro';
+import { getProject } from '../../data/projects';
+import Base from '../../layouts/Base.astro';
+import ChessGame from '../../projects/chess/ChessGame';
+import SearchTrace from '../../projects/chess/SearchTrace';
+
+const project = getProject('szachy');
+
+// Measurements from the README of the repository, for one middlegame position at depth 3.
+const times = [
+  { name: 'Kopiowanie planszy przy każdym ruchu', seconds: 1.4 },
+  { name: 'Wykonanie i cofnięcie ruchu', seconds: 0.27 },
+  { name: 'Szybsze wykrywanie szacha', seconds: 0.14 },
+  { name: 'Najpierw obiecujące ruchy', seconds: 0.09 },
+  { name: 'Dokańczanie wymian', seconds: 0.42 },
+];
+const slowest = Math.max(...times.map((time) => time.seconds));
+const facts = [
+  ['Zasady', 'Roszada, bicie w przelocie, promocja, mat i pat napisane bez gotowej biblioteki. W testach ruchy są porównywane z python-chess.'],
+  ['Silnik', 'Minimax i alfa-beta z porządkowaniem ruchów i dokańczaniem wymian.'],
+  ['Wersja na komputer', 'Python i pygame. Plansza 3D ma własne shadery w OpenGL, a figury powstają w kodzie.'],
+  ['Wersja na tej stronie', 'Ten sam silnik przepisany na TypeScript. Testy sprawdzają, że znajduje te same ruchy, oceny i liczbę pozycji co Python.'],
+  ['Czego brakuje', 'Remisu przez powtórzenie, zasady 50 ruchów i remisu przy zbyt małej liczbie figur.'],
+];
+---
+
+<Base
+  title="Szachy z własnym silnikiem"
+  description="Gra w szachy z silnikiem napisanym od zera: plansza 2D i 3D, przeciwnik minimax lub alfa-beta i widok, który pokazuje pracę algorytmu na polach szachownicy."
+>
+  <section class="wrap intro">
+    <h1>Zagraj z&nbsp;moim kodem</h1>
+    <p>Grasz białymi. W widoku Algorytm pola rosną tam, gdzie komputer musiał się najbardziej napracować.</p>
+  </section>
+  <div class="wrap"><ChessGame client:load /></div>
+
+  <section class="wrap section">
+    <div class="section-head">
+      <h2>Tego komputer nawet nie obejrzał</h2>
+      <p>Każdy rząd to jeden ruch komputera, a klocki to odpowiedzi białych. Gdy jedna jest dla nich zbyt dobra, reszta rzędu zostaje ciemna.</p>
+    </div>
+    <SearchTrace client:visible />
+    <p class="note">Przeszukiwanie na dwa ruchy naprzód w pozycji, na której mierzę szybkość silnika. Kod w panelu pochodzi z repozytorium, „…” zastępuje dwa ostatnie argumenty.</p>
+  </section>
+
+  <section class="wrap section columns">
+    <div>
+      <h2>Z&nbsp;1,4&nbsp;s do 0,09&nbsp;s</h2>
+      <p>Tyle trwało szukanie ruchu na trzy ruchy naprzód po kolejnych poprawkach. Na końcu oddałem część czasu za lepszą grę.</p>
+      <p>Komputer dokańcza teraz wymiany, zanim oceni pozycję. W 32 partiach z poprzednią wersją wygrał 17 i nie przegrał żadnej. Pozostałe 15 skończyło się remisem albo limitem ruchów.</p>
+    </div>
+    <ol class="bars">
+      {times.map(({ name, seconds }, i) => (
+        <li>
+          <span>{name}</span><b>{String(seconds).replace('.', ',')} s</b>
+          <i style={`width: ${(100 * seconds) / slowest}%`} class:list={{ 'is-gold': i >= times.length - 2 }}></i>
+        </li>
+      ))}
+      <li class="note">Alfa-beta w Pythonie, jedna pozycja ze środka gry. Czasy zależą od komputera.</li>
+    </ol>
+  </section>
+
+  <section class="wrap section columns">
+    <div>
+      <h2>Napisane od zera, razem z&nbsp;zasadami</h2>
+      <a class="button is-large" href={project.repository} target="_blank" rel="noopener">Kod na GitHubie</a>
+    </div>
+    <dl class="rows">
+      {facts.map(([name, text]) => <div><dt>{name}</dt><dd>{text}</dd></div>)}
+    </dl>
+  </section>
+  <NextProject slug={project.slug} slot="footer" />
+</Base>

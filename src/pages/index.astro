@@ -1,0 +1,120 @@
+---
+import HeatStrip from '../components/HeatStrip.astro';
+import { profile } from '../data/profile';
+import { getProject, projectPath, upcomingProjects } from '../data/projects';
+import Base from '../layouts/Base.astro';
+import HomeChess from '../projects/chess/HomeChess';
+import HeroTerrain from '../projects/schedule/HeroTerrain';
+import HomeWeek from '../projects/schedule/HomeWeek';
+
+const chess = getProject('szachy');
+const schedule = getProject('harmonogram');
+
+const skills = [
+  {
+    title: 'Uczenie ze wzmocnieniem',
+    file: 'defence_scheduler/agents.py',
+    href: projectPath(schedule),
+    code: [
+      'future = 0.0',
+      'if next_actions:',
+      '    future = self.future_value(next_state, next_actions, next_action)',
+      'target = reward + self.discount * future',
+      'error = target - self.value(state, action)',
+      'self.q_table[state, action] += self.learning_rate * error',
+    ],
+    active: [3, 4, 5],
+    why: 'Agent przesuwa ocenę w stronę nagrody i tego, co spodziewa się zyskać później.',
+  },
+  {
+    title: 'Algorytmy przeszukiwania',
+    file: 'chess_ai/engine/search.py',
+    href: projectPath(chess),
+    code: [
+      'if side is Color.WHITE and score > alpha:',
+      '    alpha, best_move = score, move',
+      'elif side is Color.BLACK and score < beta:',
+      '    beta, best_move = score, move',
+      'if alpha >= beta:',
+      '    break',
+    ],
+    active: [4, 5],
+    why: 'Jeden warunek, który oszczędza większość pracy.',
+  },
+];
+---
+
+<Base
+  title={`${profile.name}: portfolio`}
+  description="Portfolio programisty z działającymi projektami: szachy z własnym silnikiem w 2D i 3D oraz agent Q-learning i SARSA, który układa harmonogram. Ciemny motyw, wizualizacje algorytmów krok po kroku."
+>
+  <section class="hero">
+    <HeroTerrain client:load />
+    <div class="hero-shade" aria-hidden="true"></div>
+    <div class="hero-text">
+      <h1>Piszę algorytmy. Tu widać, jak&nbsp;myślą.</h1>
+      <p>{profile.name}, {profile.field}. Te słupki to pamięć mojego agenta. Rosną, gdy uczy się układać plan obron.</p>
+      <div class="buttons">
+        <a class="button is-primary is-large" href={projectPath(chess)}>Zagraj w szachy</a>
+        <a class="button is-large" href="#projekty">Zobacz projekty</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap feature" id="projekty">
+    <HomeChess client:visible />
+    <div class="feature-text">
+      <h2>Zagraj z&nbsp;moim kodem</h2>
+      <p>Komputer przegląda ruchy naprzód i odcina gałęzie, które niczego nie zmienią. Tu gra sam ze sobą.</p>
+      <p class="note">Przy planszy: ile pozycji sprawdza każdy algorytm, trzy ruchy naprzód. Alfa-beta dodatkowo dokańcza wymiany.</p>
+      <a class="button is-primary is-large" href={projectPath(chess)}>Zagraj partię</a>
+    </div>
+  </section>
+
+  <section class="wrap feature is-reversed">
+    <HomeWeek client:visible />
+    <div class="feature-text">
+      <h2>Trzydzieści obron, jeden tydzień</h2>
+      <p>Agent szuka terminu, w którym promotor, recenzent, przewodniczący i członek komisji są wolni. Porównałem Q-learning z SARSA, losowym planem i najlepszym możliwym wynikiem.</p>
+      <a class="button is-large" href={projectPath(schedule)}>Zobacz, jak się uczy</a>
+    </div>
+  </section>
+
+  <section class="wrap section" id="umiejetnosci">
+    <h2>Umiejętności, które prowadzą do kodu</h2>
+    <div class="skills">
+      {skills.map(({ title, file, href, code, active, why }) => (
+        <article class="panel">
+          <h3>{title}</h3>
+          <div class="mono file">{file}</div>
+          <div class="code" tabindex="0" role="region" aria-label={`Kod: ${title}`}><pre>{code.map((line, i) => <span class:list={{ 'is-active': active.includes(i) }}>{line}</span>)}</pre></div>
+          <p>{why} <a class="link" href={href}>Zobacz, jak działa</a></p>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  {upcomingProjects.length > 0 && (
+    <section class="wrap section">
+      <h2>W przygotowaniu</h2>
+      <ul class="rows">
+        {upcomingProjects.map((project) => (
+          <li><strong>{project.title}</strong><span>{project.summary}</span><span class="mono">{project.hint}</span></li>
+        ))}
+      </ul>
+    </section>
+  )}
+
+  <footer id="kontakt" slot="footer">
+    <HeatStrip />
+    <div class="contact">
+      <div class="wrap">
+        <h2>Zadajcie mi<br />trudne pytanie.</h2>
+        <div class="buttons">
+          {profile.email && <a class="button is-dark is-large" href={`mailto:${profile.email}`}>{profile.email}</a>}
+          <a class="button is-dark is-large" href={profile.github} target="_blank" rel="noopener">GitHub: {profile.github.split('/').at(-1)}</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+</Base>

@@ -1,0 +1,94 @@
+import { profile } from './profile';
+
+/**
+ * `public` projects are on the page, `agent` ones are only for the career agent,
+ * and `hidden` ones are for nobody. New projects should start as `hidden`.
+ */
+export type Visibility = 'public' | 'agent' | 'hidden';
+
+export interface Project {
+  owner: string;
+  slug: string;
+  title: string;
+  /** Short name of the tab in the header. */
+  tab: string;
+  hint: string;
+  keywords: string;
+  visibility: Visibility;
+  /** Projects without a demo yet are only listed on the home page. */
+  hasPage: boolean;
+  summary: string;
+  repository?: string;
+}
+
+const projects: Project[] = [
+  {
+    owner: profile.id,
+    slug: 'szachy',
+    title: 'Szachy',
+    tab: 'szachy',
+    hint: 'minimax, alfa-beta',
+    keywords: 'szachy chess minimax alfa-beta alphabeta quiescence python pygame gra algorytmy opengl',
+    visibility: 'public',
+    hasPage: true,
+    summary: 'Przeciwnik, który liczy ruchy naprzód. Możesz z nim zagrać.',
+    repository: 'https://github.com/Michal2711/Chess-vs-AI-Player',
+  },
+  {
+    owner: profile.id,
+    slug: 'harmonogram',
+    title: 'Harmonogram obron',
+    tab: 'harmonogram',
+    hint: 'q-learning, sarsa',
+    keywords: 'harmonogram obron q-learning sarsa uczenie ze wzmocnieniem reinforcement learning python agent',
+    visibility: 'public',
+    hasPage: true,
+    summary: 'Agent uczy się układać plan. Możesz zatrzymać go w każdym kroku.',
+    repository: 'https://github.com/Michal2711/Q-learning-schedule-problem',
+  },
+  {
+    owner: profile.id,
+    slug: 'deepfake',
+    title: 'Deepfake muzyczny',
+    tab: 'deepfake',
+    hint: 'praca magisterska',
+    keywords: '',
+    visibility: 'public',
+    hasPage: false,
+    summary: 'Skąd detektor wie, że piosenka jest sztuczna. SONICS, ArtifactNet i metody XAI.',
+  },
+  {
+    owner: profile.id,
+    slug: 'sample',
+    title: 'Generator sampli',
+    tab: 'sample',
+    hint: 'praca inżynierska',
+    keywords: '',
+    visibility: 'public',
+    hasPage: false,
+    summary: 'Sieci GAN, które tworzą czterosekundowe próbki dźwięku do produkcji muzyki.',
+  },
+  {
+    owner: profile.id,
+    slug: 'optymalizatory',
+    title: 'Optymalizatory',
+    tab: 'optymalizatory',
+    hint: 'adopt, adam',
+    keywords: '',
+    visibility: 'public',
+    hasPage: false,
+    summary: 'Implementacja metody ADOPT i porównanie z Adam, AdamW, SGD i RMSProp.',
+  },
+];
+
+const visible = projects.filter((project) => project.visibility === 'public');
+
+export const liveProjects = visible.filter((project) => project.hasPage);
+export const upcomingProjects = visible.filter((project) => !project.hasPage);
+export const projectPath = (project: Project): string => `/projekty/${project.slug}.html`;
+
+export function getProject(slug: string): Project {
+  const project = liveProjects.find((candidate) => candidate.slug === slug);
+  if (!project) throw new Error(`No public project "${slug}"`);
+  return project;
+}

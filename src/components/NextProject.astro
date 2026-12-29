@@ -1,0 +1,26 @@
+---
+import { liveProjects, projectPath } from '../data/projects';
+import HeatStrip from './HeatStrip.astro';
+
+interface Props {
+  slug: string;
+}
+const next = liveProjects[(liveProjects.findIndex((project) => project.slug === Astro.props.slug) + 1) % liveProjects.length];
+---
+
+<footer>
+  <HeatStrip />
+  <a class="next" href={projectPath(next)}>
+    <div class="wrap">
+      <div>
+        <span>Następny projekt</span>
+        <strong>{next.title}</strong>
+      </div>
+      <p>{next.summary}</p>
+    </div>
+  </a>
+  <div class="wrap foot-links">
+    <a class="link" href="/index.html#projekty">Wszystkie projekty</a>
+    <a class="link" href="/index.html#kontakt">Kontakt</a>
+  </div>
+</footer>

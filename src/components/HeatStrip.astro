@@ -1,0 +1,7 @@
+---
+import { heat } from '../lib/colors';
+---
+
+<div class="heat-strip" aria-hidden="true">
+  {Array.from({ length: 9 }, (_, i) => <i style={`background: rgb(${heat(i / 8).join(' ')})`} />)}
+</div>

@@ -1,0 +1,53 @@
+# Portfolio
+
+Strona z działającymi demami projektów. Teraz są dwa: szachy i harmonogram obron.
+
+## Uruchomienie
+
+Potrzebny jest Node.js 22.23.4 lub nowszy.
+
+```bash
+npm install
+npm run dev      # http://localhost:4321
+npm test         # zgodność z kodem w Pythonie
+npm run build    # gotowa strona w dist/
+```
+
+`dist/` to zwykłe pliki statyczne, więc strona zadziała na dowolnym hostingu.
+Jeśli ma leżeć w podfolderze, uruchom po budowaniu `node tools/portable.mjs`
+i użyj `dist-portable/`.
+
+## Gdzie co jest
+
+| Miejsce | Zawartość |
+| --- | --- |
+| `src/data/profile.ts` | imię, GitHub, e-mail kontaktowy (`null` ukrywa przycisk) |
+| `src/data/projects.ts` | lista projektów i ich widoczność |
+| `src/pages/` | strona główna i strony projektów |
+| `src/projects/chess/` | silnik szachowy, plansze 2D i 3D, przebieg alfa-beta |
+| `src/projects/schedule/` | Q-learning, SARSA i wizualizacje |
+| `src/styles/global.css` | kolory i wygląd |
+| `tools/` | skrypty, które przygotowują dane z repozytoriów projektów |
+
+## Nowy projekt
+
+1. Dodaj wpis w `src/data/projects.ts`. Widoczność: `public` (na stronie),
+   `agent` (tylko dla agenta ofert) albo `hidden`.
+2. Utwórz `src/pages/projekty/<slug>.astro` i ustaw `hasPage: true`.
+   Bez strony projekt jest tylko na liście „W przygotowaniu”.
+
+## Zgodność z Pythonem
+
+Dema to algorytmy z repozytoriów przepisane na TypeScript. Pliki
+`tests/*.fixtures.json` zawierają wyniki zapisane z wersji w Pythonie, a testy
+sprawdzają, że strona liczy to samo. Po zmianie algorytmu w Pythonie odśwież je:
+
+```bash
+python tools/chess_fixtures.py ŚCIEŻKA/Chess-vs-AI-Player
+python tools/schedule_data.py ŚCIEŻKA/Q-learning-schedule-problem
+```
+
+## Przed publikacją
+
+Strona prosi wyszukiwarki, żeby jej nie pokazywały. Gdy ma być publiczna, usuń
+`noindex` z `src/layouts/Base.astro`.

@@ -1,0 +1,97 @@
+---
+import NextProject from '../../components/NextProject.astro';
+import { getProject } from '../../data/projects';
+import Base from '../../layouts/Base.astro';
+import { decimal } from '../../lib/format';
+import data from '../../projects/schedule/data.json';
+import Disruption from '../../projects/schedule/Disruption';
+import Lab from '../../projects/schedule/Lab';
+import LearningCurve from '../../projects/schedule/LearningCurve';
+import OneStep from '../../projects/schedule/OneStep';
+import QTerrain from '../../projects/schedule/QTerrain';
+
+const project = getProject('harmonogram');
+const { mean } = data;
+const qLearning = mean['q-learning, 1000 episodes'];
+const sarsa = mean['sarsa, 1000 episodes'];
+const [LOW, HIGH] = [23, 30];
+const results = [
+  ['Losowy z pasujących terminów, kolejność z listy', mean['random, given order'], '#781c6d'],
+  ['Losowy z pasujących terminów, najtrudniejsze najpierw', mean.random, '#cf4446'],
+  ['SARSA', sarsa, '#c9a2ff'],
+  ['Q-learning', qLearning, '#f7d13d'],
+  ['Najlepszy możliwy wynik', mean.optimum, '#fcffa4'],
+] as const;
+---
+
+<Base
+  title="Harmonogram obron: Q-learning i SARSA"
+  description="Agent Q-learning i SARSA układa 30 obron w 30 terminach. Strona pokazuje naukę krok po kroku, całą tabelę Q jako teren i porównanie wyników z losowym planem i optimum."
+>
+  <section class="wrap intro">
+    <h1>Cztery osoby, jeden wolny termin</h1>
+    <p>Agent układa 30 obron w 30 terminach. Za każdą obsadzoną dostaje punkt. Zatrzymaj go i sprawdź, co robi.</p>
+  </section>
+  <div class="wrap"><Lab client:load /></div>
+
+  <section class="wrap section">
+    <div class="section-head">
+      <h2>Z zer wyrasta mapa dobrych decyzji</h2>
+      <p>To cała tabela Q. Rząd to obrona, kolumna to termin. Wysokość mówi, ile punktów agent spodziewa się jeszcze zebrać, a jasność, jak dobry jest termin na tle innych dla tej samej obrony.</p>
+    </div>
+    <QTerrain client:visible />
+  </section>
+
+  <section class="wrap section">
+    <div class="section-head">
+      <h2>Q-learning zakłada najlepsze, SARSA patrzy na to, co zrobi</h2>
+      <p>Agent właśnie obsadził jedną obronę i poprawia jej ocenę. Kliknij termin, który wybierze dla następnej. Zmieni się tylko wynik SARSA.</p>
+    </div>
+    <OneStep client:visible />
+  </section>
+
+  <section class="wrap section columns">
+    <div>
+      <h2>Im mniej losowania, tym lepsze plany</h2>
+      <p>Średnia ze 100 zestawów danych. Na początku 60% ruchów jest losowych, na końcu prawie żaden. Q-learning kończy z wynikiem {decimal(qLearning)} obrony, a SARSA {decimal(sarsa)}.</p>
+    </div>
+    <LearningCurve client:visible />
+  </section>
+
+  <section class="wrap section">
+    <div class="section-head">
+      <h2>A jeśli wszystkim coś wypadnie?</h2>
+      <p>Każdej osobie zabieram jeden wolny termin. Agent zachowuje tabelę Q i uczy się jeszcze przez 200 epizodów.</p>
+    </div>
+    <Disruption client:visible />
+  </section>
+
+  <section class="wrap section columns">
+    <div>
+      <h2>Najwięcej daje dobra kolejność</h2>
+      <p>Gdy obrony z najmniejszą liczbą terminów idą pierwsze, nawet losowy plan zyskuje 3 obrony. Nauka dokłada jeszcze jedną.</p>
+      <p>Uczenie nie jest tu najlepszym narzędziem. Optimum od razu znajduje algorytm dokładny, a w tych danych także wybór najlepszego z 1000 losowych planów. Projekt pokazuje, jak agent się uczy i jak blisko dochodzi.</p>
+    </div>
+    <ol class="scale">
+      {results.map(([name, value, color]) => (
+        <li><span>{name}</span><b>{decimal(value)}</b><div aria-hidden="true"><i style={`left: ${(100 * (value - LOW)) / (HIGH - LOW)}%; background: ${color}`}></i></div></li>
+      ))}
+      <li class="scale-ends" aria-hidden="true"><span>{LOW} obrony</span><span>{HIGH} obron</span></li>
+      <li class="note">Średnia liczba obsadzonych obron w 100 zestawach, 1000 epizodów nauki na zestaw.</li>
+    </ol>
+  </section>
+
+  <section class="wrap section columns">
+    <div>
+      <h2>Od danych po wykresy</h2>
+      <a class="button is-large" href={project.repository} target="_blank" rel="noopener">Kod na GitHubie</a>
+    </div>
+    <dl class="rows">
+      <div><dt>Autorzy</dt><dd>Michał Kopeć i Wiktor Pytlewski</dd></div>
+      <div><dt>Algorytmy</dt><dd>Q-learning i SARSA napisane od zera w Pythonie, bez biblioteki do uczenia ze wzmocnieniem.</dd></div>
+      <div><dt>Dane</dt><dd>30 obron i 100 zestawów dostępności. Osoby są ponumerowane, a dostępność wylosowana. Demo działa na zestawie {data.example}.</dd></div>
+      <div><dt>Wersja na tej stronie</dt><dd>Ten sam algorytm przepisany na TypeScript. Testy sprawdzają, że przy tych samych wyborach uczy się identycznej tabeli Q co Python.</dd></div>
+    </dl>
+  </section>
+  <NextProject slug={project.slug} slot="footer" />
+</Base>
