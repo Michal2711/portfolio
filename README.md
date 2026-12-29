@@ -23,10 +23,13 @@ Strona działa w kontenerze na porcie 8090, dostępnym tylko z samego serwera.
 Ruch z internetu i HTTPS obsługuje Caddy z projektu Duomi. Jego ustawienia dla
 portfolio to `deploy/portfolio.caddy`, skopiowane do `/opt/Duomi/docker/sites/`.
 
-Aktualizacja po `git push`:
+Serwer co minutę sprawdza gałąź `main` i sam publikuje nowe commity. Jeśli testy
+albo budowanie się nie udadzą, zostaje poprzednia wersja strony.
 
 ```bash
-cd /opt/portfolio && git pull && docker compose up -d --build
+sh /opt/portfolio/deploy/install-updates.sh    # włączenie, raz
+journalctl -u portfolio-update -n 50           # ostatnie publikacje i błędy
+cd /opt/portfolio && docker compose up -d --build    # ponowienie po błędzie
 ```
 
 ## Gdzie co jest

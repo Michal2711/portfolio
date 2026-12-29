@@ -1,0 +1,9 @@
+[Unit]
+Description=Look for new commits of the portfolio every minute
+
+[Timer]
+OnCalendar=minutely
+AccuracySec=10s
+
+[Install]
+WantedBy=timers.target

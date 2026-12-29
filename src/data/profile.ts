@@ -13,5 +13,5 @@ export const profile: Profile = {
   name: 'Michał Kopeć',
   field: 'uczenie maszynowe i algorytmy',
   github: 'https://github.com/Michal2711',
-  email: null,
+  email: 'michalkopec1111@wp.pl',
 };
