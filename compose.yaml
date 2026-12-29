@@ -1,0 +1,8 @@
+name: portfolio
+
+services:
+  web:
+    build: .
+    restart: unless-stopped
+    # Only for the reverse proxy on the same server.
+    ports: ["127.0.0.1:8090:80"]

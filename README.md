@@ -17,6 +17,18 @@ npm run build    # gotowa strona w dist/
 Jeśli ma leżeć w podfolderze, uruchom po budowaniu `node tools/portable.mjs`
 i użyj `dist-portable/`.
 
+## Serwer
+
+Strona działa w kontenerze na porcie 8090, dostępnym tylko z samego serwera.
+Ruch z internetu i HTTPS obsługuje Caddy z projektu Duomi. Jego ustawienia dla
+portfolio to `deploy/portfolio.caddy`, skopiowane do `/opt/Duomi/docker/sites/`.
+
+Aktualizacja po `git push`:
+
+```bash
+cd /opt/portfolio && git pull && docker compose up -d --build
+```
+
 ## Gdzie co jest
 
 | Miejsce | Zawartość |
