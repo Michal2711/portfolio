@@ -1,0 +1,57 @@
+---
+import NextProject from '../../components/NextProject.astro';
+import { getProject } from '../../data/projects';
+import Base from '../../layouts/Base.astro';
+import Evidence from '../../projects/deepfake/Evidence';
+import Features from '../../projects/deepfake/Features';
+import MethodCode from '../../projects/deepfake/MethodCode';
+
+const project = getProject('deepfake');
+const facts = [
+  ['Zbiór danych', '40 piosenek z czterech generatorów i 10 prawdziwych, w tych samych gatunkach.'],
+  ['Trzy metody', 'Wyłączanie ścieżek (AudioLIME), zasłanianie fragmentów (okluzja) i ściszanie pasm (FBP).'],
+  ['Cechy dźwięku', '60 pomiarów na nagranie i testy, które z nich odróżniają AI od ludzi.'],
+  ['Narzędzia', 'Python, PyTorch, librosa, Spleeter.'],
+  ['Wersja na tej stronie', 'Pokazuje zapisane wyniki eksperymentów. Detektory nie działają w przeglądarce.'],
+];
+---
+
+<Base
+  title="Deepfake muzyczny: co zdradza piosenkę z AI"
+  description="Praca magisterska o wyjaśnialnej AI i dźwięku. Usuń z piosenki instrument, moment albo pasmo i sprawdź, czy detektor SONICS lub ArtifactNet zmieni zdanie."
+>
+  <section class="wrap intro">
+    <h1>Co zdradza piosenkę z&nbsp;AI?</h1>
+    <p>Detektor podaje tylko wynik. Moja praca magisterska pokazuje, co go przekonało: instrument, moment i barwa. Usuń dowód i sprawdź, czy zmieni zdanie.</p>
+  </section>
+  <Evidence client:load />
+
+  <section class="wrap section">
+    <div class="section-head">
+      <h2>Muzyka z&nbsp;AI ma swoje brzmienie</h2>
+      <p>Zmierzyłem 60 cech każdego nagrania. Pojedyncza cecha rzadko wystarcza, ale razem pozwalają prostemu modelowi wskazać autora w 37 z 50 przypadków, choć ma pięć możliwości.</p>
+    </div>
+    <Features client:visible />
+    <p class="note">Liczby to średnie z 10 nagrań na źródło, rysunki je ilustrują. Pełna cisza oznacza cyfrowe zero, a cichego tła w Suno zwykle nie słychać. *Wynik Udio zawyża jeden nietypowy utwór: bez niego szumu jest o 18% mniej niż u ludzi.</p>
+  </section>
+
+  <section class="wrap section">
+    <div class="section-head">
+      <h2>Serce metody w kilku linijkach</h2>
+      <p>Tak sprawdzam, jak ważne jest pasmo. To fragment prawdziwego kodu z repozytorium. Wybierz decyzję, a zaznaczę ją w kodzie.</p>
+    </div>
+    <MethodCode client:visible />
+  </section>
+
+  <section class="wrap section columns">
+    <div>
+      <h2>Co zrobiłem</h2>
+      <p>Zbiór jest mały, po 10 nagrań na źródło, więc kierunek zmian jest pewniejszy niż dokładne liczby.</p>
+      <a class="button is-large" href={project.repository} target="_blank" rel="noopener">Kod na GitHubie</a>
+    </div>
+    <dl class="rows">
+      {facts.map(([name, text]) => <div><dt>{name}</dt><dd>{text}</dd></div>)}
+    </dl>
+  </section>
+  <NextProject slug={project.slug} slot="footer" />
+</Base>

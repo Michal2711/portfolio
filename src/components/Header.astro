@@ -39,6 +39,11 @@ const targets = [
 </dialog>
 
 <script>
+  // On a phone the tab of the open page may be out of sight.
+  const tabs = document.querySelector<HTMLElement>('.top nav')!;
+  const current = tabs.querySelector<HTMLElement>('[aria-current]');
+  if (current) tabs.scrollLeft = current.offsetLeft - tabs.offsetLeft;
+
   const dialog = document.querySelector<HTMLDialogElement>('#jump')!;
   const query = document.querySelector<HTMLInputElement>('#jump-query')!;
   const empty = document.querySelector<HTMLElement>('#jump-empty')!;

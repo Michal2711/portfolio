@@ -4,11 +4,13 @@ import { profile } from '../data/profile';
 import { getProject, projectPath, upcomingProjects } from '../data/projects';
 import Base from '../layouts/Base.astro';
 import HomeChess from '../projects/chess/HomeChess';
+import HomeSong from '../projects/deepfake/HomeSong';
 import HeroTerrain from '../projects/schedule/HeroTerrain';
 import HomeWeek from '../projects/schedule/HomeWeek';
 
 const chess = getProject('szachy');
 const schedule = getProject('harmonogram');
+const deepfake = getProject('deepfake');
 
 const skills = [
   {
@@ -46,7 +48,7 @@ const skills = [
 
 <Base
   title={`${profile.name}: portfolio`}
-  description="Portfolio programisty z działającymi projektami: szachy z własnym silnikiem w 2D i 3D oraz agent Q-learning i SARSA, który układa harmonogram. Ciemny motyw, wizualizacje algorytmów krok po kroku."
+  description="Portfolio programisty z działającymi projektami: szachy z własnym silnikiem w 2D i 3D, agent Q-learning i SARSA, który układa harmonogram, oraz praca magisterska o wykrywaniu muzyki z AI. Ciemny motyw, wizualizacje algorytmów krok po kroku."
 >
   <section class="hero">
     <HeroTerrain client:load />
@@ -77,6 +79,15 @@ const skills = [
       <h2>Trzydzieści obron, jeden tydzień</h2>
       <p>Agent szuka terminu, w którym promotor, recenzent, przewodniczący i członek komisji są wolni. Porównałem Q-learning z SARSA, losowym planem i najlepszym możliwym wynikiem.</p>
       <a class="button is-large" href={projectPath(schedule)}>Zobacz, jak się uczy</a>
+    </div>
+  </section>
+
+  <section class="wrap feature">
+    <HomeSong client:visible />
+    <div class="feature-text">
+      <h2>Co zdradza piosenkę z&nbsp;AI?</h2>
+      <p>Detektor mówi tylko, że muzykę stworzyła AI. W pracy magisterskiej sprawdziłem, skąd to wie. Tu ściszam jedno pasmo i detektor zmienia zdanie.</p>
+      <a class="button is-large" href={projectPath(deepfake)}>Zobacz trzy dowody</a>
     </div>
   </section>
 

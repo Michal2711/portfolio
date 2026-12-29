@@ -1,6 +1,7 @@
 # Portfolio
 
-Strona z działającymi demami projektów. Teraz są dwa: szachy i harmonogram obron.
+Strona z działającymi demami projektów. Teraz są trzy: szachy, harmonogram obron
+i deepfake muzyczny.
 
 ## Uruchomienie
 
@@ -41,6 +42,7 @@ cd /opt/portfolio && docker compose up -d --build    # ponowienie po błędzie
 | `src/pages/` | strona główna i strony projektów |
 | `src/projects/chess/` | silnik szachowy, plansze 2D i 3D, przebieg alfa-beta |
 | `src/projects/schedule/` | Q-learning, SARSA i wizualizacje |
+| `src/projects/deepfake/` | wyniki pracy magisterskiej, spektrogramy 50 piosenek i odsłuch |
 | `src/styles/global.css` | kolory i wygląd |
 | `tools/` | skrypty, które przygotowują dane z repozytoriów projektów |
 
@@ -61,6 +63,16 @@ sprawdzają, że strona liczy to samo. Po zmianie algorytmu w Pythonie odśwież
 python tools/chess_fixtures.py ŚCIEŻKA/Chess-vs-AI-Player
 python tools/schedule_data.py ŚCIEŻKA/Q-learning-schedule-problem
 ```
+
+## Deepfake muzyczny
+
+Ta strona nie uruchamia detektorów, tylko pokazuje zapisane wyniki z pracy
+magisterskiej (`src/projects/deepfake/data.json`). Testy sprawdzają liczby, które
+cytuje strona.
+
+W `audio/` leżą tylko dwie piosenki z płatnego planu Suno. Pozostałych nie wolno
+publikować, dlatego strona pokazuje je bez odsłuchu, a test pilnuje, żeby nie
+trafiły tam przez pomyłkę.
 
 ## Przed publikacją
 
