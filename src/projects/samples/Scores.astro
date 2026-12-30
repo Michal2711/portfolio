@@ -1,0 +1,27 @@
+---
+import results from './results.json';
+
+const percent = (value: number): string => `${Math.round(value * 100)}%`;
+const charts = [
+  { title: 'Właściwy instrument', key: 'instrument' },
+  { title: 'Właściwa wysokość, co do półtonu', key: 'pitch_within_1' },
+] as const;
+const rows = [
+  { name: 'Dźwięki z sieci', from: results.generated_notes, isGold: true },
+  { name: 'Prawdziwe nagrania', from: results.real_notes, isGold: false },
+  { name: 'Zgadywanie', from: results.chance, isGold: false },
+];
+---
+
+<div class="weeks">
+  {charts.map(({ title, key }) => (
+    <div class="chart">
+      <h3>{title}</h3>
+      <ul class="bars">
+        {rows.map(({ name, from, isGold }) => (
+          <li><span>{name}</span><b class:list={{ gold: isGold }}>{percent(from[key])}</b><i class:list={{ 'is-gold': isGold }} style={`width:${percent(from[key])}`}></i></li>
+        ))}
+      </ul>
+    </div>
+  ))}
+</div>

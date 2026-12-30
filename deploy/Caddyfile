@@ -6,6 +6,7 @@
 
 :80 {
 	root * /srv
+	encode
 	# File names in assets/ change together with their content.
 	@assets path /assets/*
 	header @assets Cache-Control "public, max-age=31536000, immutable"

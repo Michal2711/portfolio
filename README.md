@@ -1,7 +1,7 @@
 # Portfolio
 
-Strona z działającymi demami projektów. Teraz są trzy: szachy, harmonogram obron
-i deepfake muzyczny.
+Strona z działającymi demami projektów. Teraz są cztery: szachy, harmonogram obron,
+deepfake muzyczny i generator sampli.
 
 ## Uruchomienie
 
@@ -43,6 +43,7 @@ cd /opt/portfolio && docker compose up -d --build    # ponowienie po błędzie
 | `src/projects/chess/` | silnik szachowy, plansze 2D i 3D, przebieg alfa-beta |
 | `src/projects/schedule/` | Q-learning, SARSA i wizualizacje |
 | `src/projects/deepfake/` | wyniki pracy magisterskiej, spektrogramy 50 piosenek i odsłuch |
+| `src/projects/samples/` | sieć z pracy inżynierskiej w ONNX, pianino i zamiana obrazu na dźwięk |
 | `src/styles/global.css` | kolory i wygląd |
 | `tools/` | skrypty, które przygotowują dane z repozytoriów projektów |
 
@@ -73,6 +74,19 @@ cytuje strona.
 W `audio/` leżą tylko dwie piosenki z płatnego planu Suno. Pozostałych nie wolno
 publikować, dlatego strona pokazuje je bez odsłuchu, a test pilnuje, żeby nie
 trafiły tam przez pomyłkę.
+
+## Generator sampli
+
+Tu w przeglądarce działa prawdziwa sieć z repozytorium MusicSamplesGenerator, bez
+przepisywania. Po kolejnym treningu odśwież pliki i przepisz `result.json` z Kaggle
+do `src/projects/samples/results.json`:
+
+```bash
+pip install torch numpy onnx librosa pillow
+python tools/samples_model.py ŚCIEŻKA/MusicSamplesGenerator
+```
+
+Skrypt sprawdza też, które klawisze stroją. Pozostałe strona przygasza.
 
 ## Przed publikacją
 

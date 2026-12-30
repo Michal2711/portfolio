@@ -1,0 +1,6 @@
+{
+  "hours": 8,
+  "real_notes": { "instrument": 0.994, "pitch_within_1": 0.979 },
+  "generated_notes": { "instrument": 0.853, "pitch_within_1": 0.799 },
+  "chance": { "instrument": 0.1, "pitch_within_1": 0.05 }
+}

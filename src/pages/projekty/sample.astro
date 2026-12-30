@@ -1,0 +1,60 @@
+---
+import NextProject from '../../components/NextProject.astro';
+import { getProject } from '../../data/projects';
+import Base from '../../layouts/Base.astro';
+import Fixes from '../../projects/samples/Fixes';
+import results from '../../projects/samples/results.json';
+import Scores from '../../projects/samples/Scores.astro';
+import Studio from '../../projects/samples/Studio';
+
+const project = getProject('sample');
+const facts = [
+  ['Sieć', 'Warunkowy WGAN-GP, który w treningu rośnie od obrazu 8×4 do 256×128.'],
+  ['Dane', 'NSynth od Google (CC BY 4.0): czterosekundowe nuty 10 grup instrumentów.'],
+  ['Trening', `${results.hours} godzin na jednym GPU Tesla T4 w Kaggle.`],
+  ['Narzędzia', 'Python, PyTorch, librosa, Streamlit.'],
+  ['Wersja na tej stronie', 'Ta sama wytrenowana sieć, zapisana w formacie ONNX. Tylko zamianę obrazu na dźwięk przepisałem na TypeScript.'],
+];
+---
+
+<Base
+  title="Generator sampli: sieć neuronowa, na której można grać"
+  description="Praca inżynierska: sieć GAN, która tworzy czterosekundowe dźwięki instrumentów. Zagraj na niej w przeglądarce, wybierz instrument i zmieszaj dwa brzmienia."
+>
+  <section class="wrap intro">
+    <h1>Tych dźwięków nikt nie nagrał</h1>
+    <p>Moja sieć maluje obraz dźwięku, a przeglądarka zamienia go w nutę. Kliknij klawisz i zobacz, jak wyrasta z niego brzmienie.</p>
+  </section>
+  <section class="wrap">
+    <Studio client:load />
+    <p class="note samples-note">Możesz też grać na klawiaturze komputera, od A do K. Światło nad klawiszem to ton podstawowy, a dalej w prawo widać alikwoty, które nadają barwę. Przygaszone klawisze nie stroją: tam sieć myli wysokość.</p>
+  </section>
+
+  <section class="wrap section">
+    <div class="section-head">
+      <h2>Czy sieć gra to, o&nbsp;co proszę?</h2>
+      <p>Osobna sieć nauczyła się rozpoznawać prawdziwe instrumenty, a potem dostała do posłuchania 1000 wygenerowanych nut.</p>
+    </div>
+    <Scores />
+  </section>
+
+  <section class="wrap section">
+    <div class="section-head">
+      <h2>Trzy błędy, które naprawiłem</h2>
+      <p>Pierwszy model basu powtarzał w kółko jeden dźwięk, a kolejne nie wiedziały, czym różnią się instrumenty. Wybierz błąd, a pokażę poprawkę.</p>
+    </div>
+    <Fixes client:visible />
+  </section>
+
+  <section class="wrap section columns">
+    <div>
+      <h2>Jak to powstało</h2>
+      <p>Sieć nie zapisuje fazy, więc przeglądarka odgaduje ją z obrazu. Dlatego dźwięki bywają lekko sztuczne, a pasmo kończy się na 8 kHz.</p>
+      <a class="button is-large" href={project.repository} target="_blank" rel="noopener">Kod na GitHubie</a>
+    </div>
+    <dl class="rows">
+      {facts.map(([name, text]) => <div><dt>{name}</dt><dd>{text}</dd></div>)}
+    </dl>
+  </section>
+  <NextProject slug={project.slug} slot="footer" />
+</Base>
