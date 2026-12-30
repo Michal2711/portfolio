@@ -457,6 +457,14 @@ progress::-moz-progress-bar { background: var(--gold); }
 .alpha-facts dt { font-size: 16px; color: var(--muted); }
 .alpha-facts dd { margin: 4px 0 0; font-weight: 600; }
 .alpha .alpha-link { margin: 0; padding: 0 24px 16px; }
+.glow { position: relative; isolation: isolate; overflow: visible; }
+.glow::before, .glow::after { content: ""; position: absolute; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .3s; }
+.glow::before { inset: 0; z-index: -1; background: radial-gradient(460px circle at var(--x, 50%) var(--y, 0%), rgb(237 105 37 / .16), transparent 65%); }
+.glow::after { inset: -1px; padding: 1px; background: radial-gradient(320px circle at var(--x, 50%) var(--y, 0%), var(--gold), transparent 70%); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+@media (hover: hover) {
+  .glow:hover::before { opacity: 1; }
+  .glow:hover::after { opacity: .85; }
+}
 .basses { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 22px; }
 .basses article { display: flex; flex-direction: column; }
 .basses article > div { flex: 1; display: flex; flex-direction: column; align-items: flex-start; padding: 6px 26px 26px; }

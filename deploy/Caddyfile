@@ -10,6 +10,9 @@
 	# File names in assets/ change together with their content.
 	@assets path /assets/*
 	header @assets Cache-Control "public, max-age=31536000, immutable"
+	# Pages must be checked every time, or browsers keep showing an old menu after an update.
+	@pages not path /assets/*
+	header @pages Cache-Control "no-cache"
 	file_server
 	handle_errors {
 		rewrite * /404.html

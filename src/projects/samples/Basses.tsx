@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
+import type { TargetedPointerEvent } from 'preact';
 import { useCanvas } from '../../lib/useCanvas';
 import pgan from './basses/pgan.m4a?url';
 import pictures from './basses/pictures.webp?url';
@@ -32,6 +33,13 @@ function Bass({ picture, audio, isPlaying }: { picture: Picture | null; audio: (
   return <canvas ref={ref} role="img" aria-label="Spektrogram nagrania" />;
 }
 
+/** Moves the light on a card to the pointer. */
+function follow({ currentTarget: card, clientX, clientY }: TargetedPointerEvent<HTMLElement>): void {
+  const box = card.getBoundingClientRect();
+  card.style.setProperty('--x', `${clientX - box.left}px`);
+  card.style.setProperty('--y', `${clientY - box.top}px`);
+}
+
 /** The recordings of the first version, one for each way of training. */
 export default function Basses() {
   const [all, setAll] = useState<Picture[]>([]);
@@ -59,7 +67,7 @@ export default function Basses() {
   return (
     <div class="basses">
       {NETWORKS.map(({ name, text }, i) => (
-        <article key={name} class="panel">
+        <article key={name} class="panel glow" onPointerMove={follow}>
           <Bass picture={all[i] ?? null} audio={() => audio.current} isPlaying={playing === i} />
           <div>
             <h3>{name}</h3>
