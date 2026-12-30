@@ -3,6 +3,7 @@ import { prefersStill } from '../../lib/useCanvas';
 import { paint } from './keyboard';
 import { Keys } from './Keys';
 import { Light, type LightHandle } from './Light';
+import { cut, loadSheet } from './pictures';
 import { FRAMES, MELS } from './sound';
 import tune from './tune.webp?url';
 
@@ -11,18 +12,8 @@ const NOTES = [60, 64, 67, 72, 71, 67, 64, 60];
 const PAUSE = 950;
 
 async function loadPictures(): Promise<HTMLCanvasElement[]> {
-  const image = new Image();
-  image.src = tune;
-  await image.decode();
-  const canvas = document.createElement('canvas');
-  canvas.width = FRAMES;
-  canvas.height = MELS * NOTES.length;
-  const context = canvas.getContext('2d', { willReadFrequently: true })!;
-  context.drawImage(image, 0, 0);
-  return NOTES.map((_, i) => {
-    const { data } = context.getImageData(0, i * MELS, FRAMES, MELS);
-    return paint(Float32Array.from({ length: MELS * FRAMES }, (_, at) => data[at * 4] / 127.5 - 1));
-  });
+  const sheet = await loadSheet(tune);
+  return NOTES.map((_, i) => paint(cut(sheet, 0, i * MELS, MELS, FRAMES).values.map((value) => 2 * value - 1)));
 }
 
 /** A short silent tune made of sounds that the network has painted before. */

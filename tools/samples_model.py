@@ -1,5 +1,6 @@
 """Turns the generator from MusicSamplesGenerator into files for the page: the network as
-ONNX, a few ready pictures for the home page and a list of keys that are in tune.
+ONNX, a few ready pictures for the home page, the output of every layer of the network
+and a list of keys that are in tune.
 
 python tools/samples_model.py PATH/MusicSamplesGenerator [PATH/WPGAN-GP-nsynth.pt]
 
@@ -80,6 +81,40 @@ def picture(web: nn.Module, instrument: int, key: int, seed: int) -> np.ndarray:
         return web(x).clamp(-1, 1).numpy()
 
 
+def layers(generator: nn.Module, instrument: int, key: int = 60) -> np.ndarray:
+    """What every layer of the network paints for one sound, from 0 to 1, side by side.
+
+    Only the last layer was trained to the end, so the older ones have another brightness.
+    A straight line fitted to the finished picture brings them to its scale, and then every
+    picture is stretched so that its loudest point is as bright as in the finished one. The two largest
+    pictures are too dense for the page, so the strongest of the neighbouring points stay.
+    """
+    x = torch.zeros(1, generator.latent_dim + generator.feature_size)
+    x[:, :LATENT] = torch.randn(1, LATENT, generator=torch.Generator().manual_seed(0))
+    x[0, LATENT + instrument] = 1
+    x[0, x.shape[1] - KEYS + key - LOWEST] = 1
+    with torch.no_grad():
+        hidden = generator.base_block[0](x[..., None, None])
+        pictures = [generator.base_block[1](hidden)]
+        for block in generator.blocks:
+            hidden = block[0](F.interpolate(hidden, scale_factor=2, mode='nearest'))
+            pictures.append(block[1](hidden))
+    final = pictures[-1]
+    sheet = []
+    for image in pictures:
+        goal = F.interpolate(final, size=image.shape[-2:], mode='area').flatten().numpy()
+        slope, shift = np.polyfit(image.flatten().numpy(), goal, 1)
+        image = F.adaptive_max_pool2d(image * float(slope) + float(shift), [min(64, n) for n in image.shape[-2:]])
+        image = ((image[0, 0].clamp(-1, 1) + 1) / 2).numpy()
+        image *= (final.max().clamp(max=1).item() + 1) / 2 / image.max()
+        sheet.append(np.pad(image, ((0, 64 - image.shape[0]), (0, 0))))
+    return np.concatenate(sheet, axis=1)
+
+
+def save(image: np.ndarray, name: str, **options: object) -> None:
+    Image.fromarray((image * 255).round().astype(np.uint8)).save(FOLDER / name, **options)
+
+
 def heard_key(image: np.ndarray) -> int:
     """The key whose overtones fit the picture best."""
     rows = image[:, 8:60].mean(axis=1)
@@ -123,7 +158,8 @@ def main() -> None:
         for key in range(LOWEST, LOWEST + KEYS)) for i in range(instruments)]
     (FOLDER / 'tuning.json').write_text(json.dumps({'lowest': LOWEST, 'inTune': in_tune}, indent=2) + '\n')
     sheet = np.concatenate([picture(web, i, key, 0) for i, key in TUNE])
-    Image.fromarray(((sheet + 1) * 127.5).round().astype(np.uint8)).save(FOLDER / 'tune.webp', quality=88)
+    save((sheet + 1) / 2, 'tune.webp', quality=88)
+    save(np.concatenate([layers(generator, i) for i in range(instruments)]), 'layers.webp', lossless=True)
     print(f'Saved {OUTPUT} ({OUTPUT.stat().st_size / 1e6:.1f} MB)')
 
 

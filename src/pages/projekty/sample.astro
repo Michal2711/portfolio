@@ -2,7 +2,10 @@
 import NextProject from '../../components/NextProject.astro';
 import { getProject } from '../../data/projects';
 import Base from '../../layouts/Base.astro';
+import Alpha from '../../projects/samples/Alpha';
+import Basses from '../../projects/samples/Basses';
 import Fixes from '../../projects/samples/Fixes';
+import Growth from '../../projects/samples/Growth';
 import results from '../../projects/samples/results.json';
 import Scores from '../../projects/samples/Scores.astro';
 import Studio from '../../projects/samples/Studio';
@@ -31,11 +34,27 @@ const facts = [
   </section>
 
   <section class="wrap section">
+    <Growth client:visible />
+  </section>
+
+  <section class="wrap section">
+    <Alpha client:visible />
+  </section>
+
+  <section class="wrap section">
     <div class="section-head">
       <h2>Czy sieć gra to, o&nbsp;co proszę?</h2>
       <p>Osobna sieć nauczyła się rozpoznawać prawdziwe instrumenty, a potem dostała do posłuchania 1000 wygenerowanych nut.</p>
     </div>
     <Scores />
+  </section>
+
+  <section class="wrap section">
+    <div class="section-head">
+      <h2>Bas z&nbsp;trzech sieci</h2>
+      <p>Porównałem trzy sposoby uczenia. To oryginalne nagrania z pierwszej wersji projektu, uczonej na pojedynczych dźwiękach.</p>
+    </div>
+    <Basses client:visible />
   </section>
 
   <section class="wrap section">

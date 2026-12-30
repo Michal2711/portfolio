@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { frequencyOf, LEFT_KEY, middleOf, RIGHT_KEY } from '../src/projects/samples/keyboard';
+import { blend, cut, LAYERS, layersOf, TILE } from '../src/projects/samples/pictures';
 import { INPUT_SIZE, INSTRUMENTS, isInTune, networkInput } from '../src/projects/samples/network';
 import results from '../src/projects/samples/results.json';
 import { FRAMES, melBands, melRow, MELS, pictureToSound, RATE } from '../src/projects/samples/sound';
@@ -69,4 +70,21 @@ it('puts light above the keys, from low to high', () => {
     expect(middleOf(key + 1)).toBeGreaterThan(middleOf(key));
     expect(frequencyOf(key + 1)).toBeGreaterThan(frequencyOf(key));
   }
+});
+
+describe('pictures', () => {
+  it('finds every layer of an instrument on the sheet', () => {
+    const width = LAYERS.reduce((sum, { frames }) => sum + frames, 0);
+    const values = Float32Array.from({ length: width * TILE * 2 }, (_, i) => i);
+    const layers = layersOf({ width, height: TILE * 2, values }, 1);
+    expect(layers.map(({ values: { length } }) => length)).toEqual(LAYERS.map(({ bands, frames }) => bands * frames));
+    expect(layers[1].values[8]).toBe((TILE + 1) * width + 4);
+  });
+
+  it('goes from the old layer to the new one', () => {
+    const sheet = { width: 2, height: 2, values: Float32Array.of(0, 0.25, 0.5, 1) };
+    const [old, next] = [cut(sheet, 1, 1, 1, 1), cut(sheet, 0, 0, 2, 2)];
+    expect([...blend(old, next, 0).values]).toEqual([1, 1, 1, 1]);
+    expect([...blend(old, next, 1).values]).toEqual([0, 0.25, 0.5, 1]);
+  });
 });
