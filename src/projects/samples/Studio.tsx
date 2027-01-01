@@ -93,7 +93,7 @@ export default function Studio() {
   };
   const choose = (instrument: number): void => {
     const other = instrument === voice.other ? voice.instrument : voice.other;
-    void play(shown?.key ?? FIRST_NOTE, change({ instrument, other }));
+    change({ instrument, other });
   };
   const download = (): void => {
     if (!shown) return;

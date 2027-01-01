@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { frequencyOf, LEFT_KEY, middleOf, RIGHT_KEY } from '../src/projects/samples/keyboard';
+import { arrange } from '../src/projects/samples/Growth';
 import { blend, cut, LAYERS, layersOf, TILE } from '../src/projects/samples/pictures';
 import { INPUT_SIZE, INSTRUMENTS, isInTune, networkInput } from '../src/projects/samples/network';
 import results from '../src/projects/samples/results.json';
@@ -86,5 +87,21 @@ describe('pictures', () => {
     const [old, next] = [cut(sheet, 1, 1, 1, 1), cut(sheet, 0, 0, 2, 2)];
     expect([...blend(old, next, 0).values]).toEqual([1, 1, 1, 1]);
     expect([...blend(old, next, 1).values]).toEqual([0, 0.25, 0.5, 1]);
+  });
+
+  it('puts the chosen layer under the finished one, in the same size, inside the canvas', () => {
+    for (const [width, height] of [[750, 840], [350, 560]]) {
+      LAYERS.forEach((_, chosen) => {
+        const places = arrange(chosen, width, height);
+        const last = places[LAYERS.length - 1];
+        expect(places[chosen].side).toBe(last.side);
+        expect(places[chosen].lift).toBe(1);
+        if (places[chosen] !== last) expect(places[chosen].y - last.y).toBeGreaterThan(2 * last.side);
+        for (const { y, side, lift } of places) {
+          expect(y - side * (1 + 0.5 * lift)).toBeGreaterThanOrEqual(0);
+          expect(y + side + 9).toBeLessThanOrEqual(height);
+        }
+      });
+    }
   });
 });
