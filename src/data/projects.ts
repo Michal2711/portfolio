@@ -72,6 +72,18 @@ const projects: Project[] = [
   },
   {
     owner: profile.id,
+    slug: 'rag',
+    title: 'RAG Music Assistant',
+    tab: 'rag',
+    hint: 'rag, langgraph',
+    keywords: 'rag asystent agent llm langgraph langchain chromadb openai embeddingi wyszukiwanie wektorowe mmr fastapi docker python publikacje symbotunes sonics',
+    visibility: 'public',
+    hasPage: true,
+    summary: 'Zadaj pytanie i zobacz, które strony publikacji na nie odpowiadają.',
+    repository: 'https://github.com/Michal2711/music-rag-assistant',
+  },
+  {
+    owner: profile.id,
     slug: 'optymalizatory',
     title: 'Optymalizatory',
     tab: 'optymalizatory',

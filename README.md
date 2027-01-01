@@ -44,6 +44,7 @@ cd /opt/portfolio && docker compose up -d --build    # ponowienie po błędzie
 | `src/projects/schedule/` | Q-learning, SARSA i wizualizacje |
 | `src/projects/deepfake/` | wyniki pracy magisterskiej, spektrogramy 50 piosenek i odsłuch |
 | `src/projects/samples/` | sieć z pracy inżynierskiej w ONNX, pianino i zamiana obrazu na dźwięk |
+| `src/projects/rag/` | asystent RAG: wyszukiwanie w publikacjach, cięcie tekstu i ocena odpowiedzi |
 | `src/styles/global.css` | kolory i wygląd |
 | `tools/` | skrypty, które przygotowują dane z repozytoriów projektów |
 
@@ -87,6 +88,19 @@ python tools/samples_model.py ŚCIEŻKA/MusicSamplesGenerator
 ```
 
 Skrypt sprawdza też, które klawisze stroją. Pozostałe strona przygasza.
+
+## RAG Music Assistant
+
+Strona nie pyta modelu językowego. Pokazuje sześć pytań z testów projektu, ich zapisane
+odpowiedzi i fragmenty wybrane przez jego wyszukiwarkę w trybie lokalnym. Wybór MMR
+i cięcie tekstu liczą się w przeglądarce, a testy porównują je z LangChain.
+
+```bash
+pip install pymupdf
+EMBEDDING_MODEL=huggingface python tools/rag_data.py ŚCIEŻKA/music-rag-assistant
+```
+
+Skrypt potrzebuje pakietów z tamtego projektu i zbudowanej w tym trybie bazy.
 
 ## Przed publikacją
 

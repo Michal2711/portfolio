@@ -1,0 +1,66 @@
+---
+import NextProject from '../../components/NextProject.astro';
+import { getProject } from '../../data/projects';
+import Base from '../../layouts/Base.astro';
+import Cutting from '../../projects/rag/Cutting';
+import Evaluation from '../../projects/rag/Evaluation.astro';
+import Explorer from '../../projects/rag/Explorer';
+import Tools from '../../projects/rag/Tools';
+
+const project = getProject('rag');
+const facts = [
+  ['Agent', 'LangGraph z modelem gpt-4o-mini. Ma cztery narzędzia i podaje źródła.'],
+  ['Wyszukiwanie', 'ChromaDB i MMR. Embeddingi z OpenAI albo lokalny model all-MiniLM-L6-v2.'],
+  ['Serwer', 'FastAPI w Dockerze. Odpowiedź płynie na bieżąco, słowo po słowie.'],
+  ['Publikacje', '„SONICS: Synthetic Or Not”, Rahman i in., ICLR 2025, oraz „Symbotunes”, której jestem współautorem.'],
+  ['Wersja na tej stronie', 'Pokazuje sześć pytań z testów projektu i ich zapisane odpowiedzi. Wybór fragmentów i cięcie tekstu liczą się w przeglądarce.'],
+];
+---
+
+<Base
+  title="RAG Music Assistant: asystent, który czyta publikacje"
+  description="Asystent RAG odpowiada na pytania o muzykę i AI na podstawie publikacji. Zobacz, które fragmenty wybiera, jak tnie tekst i jak ocenia własne odpowiedzi."
+>
+  <section class="wrap intro">
+    <h1>Pytanie szuka swojej strony</h1>
+    <p>Asystent czyta publikacje o muzyce i AI. Zanim odpowie, wybiera osiem fragmentów z 265. Zadaj pytanie i zobacz, które miejsca się rozświetlą.</p>
+  </section>
+  <Explorer client:load />
+
+  <section class="wrap section">
+    <div class="section-head">
+      <h2>Najpierw nożyczki, potem model</h2>
+      <p>Tekst jest cięty na kawałki z małą zakładką, żeby zdanie z granicy nie zginęło. Program szuka najpierw pustej linii, potem końca wiersza, kropki i spacji.</p>
+    </div>
+    <Cutting client:visible />
+    <p class="note">Tekst: „Symbotunes: Unified Hub for Symbolic Music Generative Models”, Paweł Skierś, Maksymilian Łazarski, Michał Kopeć, Mateusz Modrzejewski, CC BY 4.0.</p>
+  </section>
+
+  <section class="wrap section">
+    <div class="section-head">
+      <h2>Agent dobiera narzędzie do pytania</h2>
+      <p>Model dostaje opisy czterech narzędzi i sam decyduje, którego użyć. Każde sięga do publikacji inaczej.</p>
+    </div>
+    <Tools client:visible />
+  </section>
+
+  <section class="wrap section">
+    <div class="section-head">
+      <h2>Sędzia też się myli</h2>
+      <p>Projekt ocenia się sam: sprawdza, czy odpowiedź zawiera szukane słowa, i prosi gpt-4o-mini o ocenę od 1 do 5.</p>
+    </div>
+    <Evaluation />
+  </section>
+
+  <section class="wrap section columns">
+    <div>
+      <h2>Jak to działa</h2>
+      <p>Model językowy nie zna tych publikacji na pamięć. Dostaje pytanie razem ze znalezionymi fragmentami i na nich opiera odpowiedź.</p>
+      <a class="button is-large" href={project.repository} target="_blank" rel="noopener">Kod na GitHubie</a>
+    </div>
+    <dl class="rows">
+      {facts.map(([name, text]) => <div><dt>{name}</dt><dd>{text}</dd></div>)}
+    </dl>
+  </section>
+  <NextProject slug={project.slug} slot="footer" />
+</Base>

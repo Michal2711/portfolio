@@ -1,0 +1,35 @@
+---
+import { decimal } from '../../lib/format';
+import { questions } from './library';
+
+const BEST = 5;
+const rows = questions.map((question) => ({
+  title: question.title, judge: question.judge, count: question.found(question.answer).length, all: question.keywords.length,
+}));
+const mean = (values: number[]): number => values.reduce((sum, value) => sum + value, 0) / values.length;
+---
+
+<div class="panel">
+  <dl class="rag-summary">
+    <div><dd>{Math.round(100 * mean(rows.map(({ count, all }) => count / all)))}%</dd><dt>szukanych słów w odpowiedziach</dt></div>
+    <div><dd>{decimal(mean(rows.map(({ judge }) => judge)))}</dd><dt>średnia ocena sędziego na {BEST}</dt></div>
+  </dl>
+  <ul class="rag-scores">
+    {rows.map(({ title, judge, count, all }) => (
+      <li>
+        <strong>{title}</strong>
+        <div aria-hidden="true"><i style={`width: ${(100 * count) / all}%`} /></div>
+        <b aria-label={`Szukane słowa: ${count} z ${all}`}>{count}/{all}</b>
+        <span role="img" aria-label={`Ocena sędziego: ${judge} na ${BEST}`}>{Array.from({ length: BEST }, (_, i) => <i class:list={{ 'is-on': i < judge }} />)}</span>
+      </li>
+    ))}
+  </ul>
+  <div class="rag-mistake">
+    <h3>Piątka za pomylone liczby</h3>
+    <div>
+      <figure><figcaption>Publikacja</figcaption><blockquote lang="en">“20% <mark>and</mark> 9% faster while using nearly 67% <mark>and</mark> 74% less memory, <mark>respectively</mark>”</blockquote></figure>
+      <figure><figcaption>Odpowiedź agenta</figcaption><blockquote lang="en">“20% <mark>to</mark> 9% faster than existing models while using 67% <mark>to</mark> 74% less memory”</blockquote></figure>
+    </div>
+    <p>To wyniki wobec dwóch różnych modeli, ConvNeXt i EfficientViT, a nie jeden zakres. Sędzia nie dostaje fragmentów publikacji, więc nie miał z czym tego porównać.</p>
+  </div>
+</div>

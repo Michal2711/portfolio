@@ -5,6 +5,7 @@ import { getProject, projectPath, upcomingProjects } from '../data/projects';
 import Base from '../layouts/Base.astro';
 import HomeChess from '../projects/chess/HomeChess';
 import HomeSong from '../projects/deepfake/HomeSong';
+import HomeLibrary from '../projects/rag/HomeLibrary';
 import HomeSamples from '../projects/samples/HomeSamples';
 import HeroTerrain from '../projects/schedule/HeroTerrain';
 import HomeWeek from '../projects/schedule/HomeWeek';
@@ -13,6 +14,7 @@ const chess = getProject('szachy');
 const schedule = getProject('harmonogram');
 const deepfake = getProject('deepfake');
 const samples = getProject('sample');
+const rag = getProject('rag');
 
 const skills = [
   {
@@ -50,7 +52,7 @@ const skills = [
 
 <Base
   title={`${profile.name}: portfolio`}
-  description="Portfolio programisty z działającymi projektami: szachy z własnym silnikiem w 2D i 3D, agent Q-learning i SARSA, który układa harmonogram, sieć neuronowa, na której można grać, oraz praca magisterska o wykrywaniu muzyki z AI. Ciemny motyw, wizualizacje algorytmów krok po kroku."
+  description="Portfolio programisty z działającymi projektami: szachy z własnym silnikiem w 2D i 3D, agent Q-learning i SARSA, który układa harmonogram, sieć neuronowa, na której można grać, asystent RAG, który odpowiada na podstawie publikacji, oraz praca magisterska o wykrywaniu muzyki z AI. Ciemny motyw, wizualizacje algorytmów krok po kroku."
 >
   <section class="hero">
     <HeroTerrain client:load />
@@ -99,6 +101,15 @@ const skills = [
       <h2>Pianino, które wymyśla dźwięki</h2>
       <p>Każdą nutę maluje sieć neuronowa z mojej pracy inżynierskiej, od zera i w Twojej przeglądarce. Wybierz instrument albo zmieszaj flet z gitarą.</p>
       <a class="button is-large" href={projectPath(samples)}>Zagraj na sieci</a>
+    </div>
+  </section>
+
+  <section class="wrap feature">
+    <HomeLibrary client:visible />
+    <div class="feature-text">
+      <h2>Pytanie szuka swojej strony</h2>
+      <p>Mój asystent nie odpowiada z pamięci. Najpierw znajduje w publikacjach o muzyce i AI osiem fragmentów, a potem na nich opiera odpowiedź i podaje źródła.</p>
+      <a class="button is-large" href={projectPath(rag)}>Zobacz, co znajduje</a>
     </div>
   </section>
 
