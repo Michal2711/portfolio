@@ -1,6 +1,6 @@
 {
-  "hours": 8,
-  "real_notes": { "instrument": 0.994, "pitch_within_1": 0.979 },
-  "generated_notes": { "instrument": 0.853, "pitch_within_1": 0.799 },
+  "hours": 18,
+  "real_notes": { "instrument": 0.993, "pitch_within_1": 0.979 },
+  "generated_notes": { "instrument": 0.97, "pitch_within_1": 0.989 },
   "chance": { "instrument": 0.1, "pitch_within_1": 0.05 }
 }
