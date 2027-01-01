@@ -1,20 +1,21 @@
 import { useRef, useState } from 'preact/hooks';
 import { useCanvas } from '../../lib/useCanvas';
-import { pageOf, placeOf, questions, similarityText, textOf } from './library';
+import { pageOf, placeOf, type Question, questions, similarityText, textOf } from './library';
 import { areaOf, arrange, drawStack, drawThread, Glow, type Sheet } from './stack';
 
 const COLUMNS = 9;
 /** Heights of the list in global.css, where the threads must end. */
 const LIST_HEAD = 48;
 const LIST_ROW = 68;
-const LONG_TEXT = 380;
 
-/** The first chosen chunk that reads like a text, not like a table or a page footer. */
-const firstReadable = (index: number): number =>
-  Math.max(0, questions[index].picks.findIndex((chunk) => {
-    const text = textOf(chunk);
-    return text.length > LONG_TEXT && (text.match(/\d/g)?.length ?? 0) < 40;
-  }));
+const Marked = ({ question, text }: { question: Question; text: string }) => (
+  <>{question.marked(text).map((piece, i) => (piece.isKeyword ? <mark key={i}>{piece.text}</mark> : piece.text))}</>
+);
+
+/** The looked for words of a chunk, or its beginning when it has none. */
+const Evidence = ({ words, text }: { words: readonly string[]; text: string }) => (
+  <small lang="en">{words.length ? <mark>{words.join(', ')}</mark> : text.slice(0, 80)}</small>
+);
 
 interface Props {
   index: number;
@@ -23,7 +24,7 @@ interface Props {
 
 /** All pages of both papers, lit up by a question. */
 export function Search({ index, onIndex }: Props) {
-  const [chosen, setChosen] = useState(() => firstReadable(index));
+  const [chosen, setChosen] = useState(questions[index].bestPick);
   const [hovered, setHovered] = useState(-1);
   const glow = useRef(new Glow());
   const sheets = useRef<Sheet[]>([]);
@@ -50,7 +51,7 @@ export function Search({ index, onIndex }: Props) {
   };
   const ask = (next: number): void => {
     glow.current.restart();
-    setChosen(firstReadable(next));
+    setChosen(questions[next].bestPick);
     onIndex(next);
   };
   /** Clicking a page again goes to its next chosen chunk. */
@@ -82,7 +83,7 @@ export function Search({ index, onIndex }: Props) {
           <p><span>Wybrane fragmenty</span><span>podobieństwo</span></p>
           {question.picks.map((chunk, i) => (
             <button key={chunk} type="button" aria-pressed={i === chosen} onClick={() => setChosen(i)}>
-              <span><strong>{placeOf(chunk)}</strong><small lang="en">{textOf(chunk).slice(0, 80)}</small></span>
+              <span><strong>{placeOf(chunk)}</strong><Evidence words={question.found(textOf(chunk))} text={textOf(chunk)} /></span>
               <b>{similarityText(question.scores[chunk])}</b>
             </button>
           ))}
@@ -91,12 +92,12 @@ export function Search({ index, onIndex }: Props) {
       <div class="rag-texts">
         <div aria-live="polite">
           <h2>{placeOf(focus)}</h2>
-          <p lang="en" class="is-soft">{textOf(focus)}</p>
+          <p lang="en" class="is-soft"><Marked question={question} text={textOf(focus)} /></p>
         </div>
         <div>
           <h2>Odpowiedź agenta</h2>
           <p lang="en" tabIndex={0}>
-            {question.markedAnswer().map(({ text, isKeyword }, i) => (isKeyword ? <mark key={i}>{text}</mark> : text))}
+            <Marked question={question} text={question.answer} />
           </p>
         </div>
       </div>

@@ -12,7 +12,8 @@ export default function Explorer() {
     <>
       <div class="wrap">
         <Search index={index} onIndex={setIndex} />
-        <p class="note rag-note">Wyszukiwanie liczy lokalny model all-MiniLM-L6-v2, jeden z dwóch trybów projektu. Tu szuka w obu publikacjach naraz, a agent może też zawęzić wybór do jednej. Odpowiedzi pochodzą z zapisanego testu z gpt-4o-mini i embeddingami OpenAI, więc mogły powstać z innych fragmentów. Żółte słowa to te, których test szukał.</p>
+        <p class="note rag-note">Wyszukiwanie liczy lokalny model all-MiniLM-L6-v2, jeden z dwóch trybów projektu. Tu szuka w obu publikacjach naraz, a agent może też zawęzić wybór do jednej. Odpowiedzi pochodzą z zapisanego testu z gpt-4o-mini i embeddingami OpenAI, więc mogły powstać z innych fragmentów. Żółte słowa to te, których test szukał w odpowiedzi.</p>
+        <p class="note rag-note">Podobieństwo mówi, czy fragment jest na ten sam temat, a nie czy zawiera odpowiedź. Dlatego najwyżej bywa ogólny akapit, a konkrety są niżej. Model dostaje wszystkie osiem fragmentów.</p>
       </div>
       <section class="wrap section">
         <div class="section-head">

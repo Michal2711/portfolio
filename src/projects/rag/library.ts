@@ -97,14 +97,20 @@ export class Question {
     return chosen;
   }
 
+  /** The choice with the most looked for words. The most similar one often only talks about the subject. */
+  get bestPick(): number {
+    const counts = this.picks.map((chunk) => this.found(textOf(chunk)).length);
+    return counts.indexOf(Math.max(...counts));
+  }
+
   found(text: string): string[] {
     return this.keywords.filter((keyword) => new RegExp(pattern(keyword), 'i').test(text));
   }
 
-  /** The answer cut into pieces, with the looked for words marked. */
-  markedAnswer(): { text: string; isKeyword: boolean }[] {
+  /** A text cut into pieces, with the looked for words marked. */
+  marked(whole: string): { text: string; isKeyword: boolean }[] {
     const words = [...this.keywords].sort((a, b) => b.length - a.length).map(pattern).join('|');
-    return this.answer.split(new RegExp(`(${words})`, 'gi')).map((text, i) => ({ text, isKeyword: i % 2 === 1 }));
+    return whole.split(new RegExp(`(${words})`, 'gi')).map((text, i) => ({ text, isKeyword: i % 2 === 1 }));
   }
 }
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { LAMBDA, pageOf, paperOf, questions, sample } from '../src/projects/rag/library';
+import { LAMBDA, pageOf, paperOf, questions, sample, textOf } from '../src/projects/rag/library';
 import { pieces, splitText } from '../src/projects/rag/splitter';
 import fixtures from './rag.fixtures.json';
 
@@ -35,4 +35,10 @@ describe('splitting', () => {
 
 it('does not find Udio in audio', () => {
   expect(questions[2].found(questions[2].answer)).toEqual(['SONICS', 'fake', 'detection']);
+});
+
+it('opens the chunk with the datasets, not the most similar one', () => {
+  const { picks, bestPick, scores } = questions[1];
+  expect(textOf(picks[bestPick])).toContain('LAKH');
+  expect(scores[picks[bestPick]]).toBeLessThan(scores[picks[0]]);
 });
