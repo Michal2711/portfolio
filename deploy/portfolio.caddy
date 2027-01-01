@@ -1,6 +1,12 @@
 michal-kopec.pl {
-	encode zstd gzip
-	reverse_proxy 127.0.0.1:8090
+	# The assistant writes its answer bit by bit, so it must not wait for compression.
+	handle_path /asystent/* {
+		reverse_proxy 127.0.0.1:8200
+	}
+	handle {
+		encode zstd gzip
+		reverse_proxy 127.0.0.1:8090
+	}
 	header {
 		Strict-Transport-Security "max-age=31536000"
 		X-Content-Type-Options "nosniff"

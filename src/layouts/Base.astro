@@ -5,7 +5,9 @@ import '@fontsource/jetbrains-mono/latin-ext-400.css';
 import '@fontsource/jetbrains-mono/latin-500.css';
 import '@fontsource/jetbrains-mono/latin-ext-500.css';
 import '../styles/global.css';
+import Assistant from '../assistant/Assistant';
 import Header from '../components/Header.astro';
+import { profile } from '../data/profile';
 
 interface Props {
   title: string;
@@ -33,5 +35,6 @@ const { title, description } = Astro.props;
     <Header />
     <main id="tresc"><slot /></main>
     <slot name="footer" />
+    <Assistant client:idle email={profile.email} />
   </body>
 </html>

@@ -45,8 +45,16 @@ cd /opt/portfolio && docker compose up -d --build    # ponowienie po błędzie
 | `src/projects/deepfake/` | wyniki pracy magisterskiej, spektrogramy 50 piosenek i odsłuch |
 | `src/projects/samples/` | sieć z pracy inżynierskiej w ONNX, pianino i zamiana obrazu na dźwięk |
 | `src/projects/rag/` | asystent RAG: wyszukiwanie w publikacjach, cięcie tekstu i ocena odpowiedzi |
+| `src/assistant/` | okno rozmowy z asystentem |
 | `src/styles/global.css` | kolory i wygląd |
 | `tools/` | skrypty, które przygotowują dane z repozytoriów projektów |
+
+## Asystent
+
+Okno „Zapytaj mnie” korzysta z osobnej usługi, której kod jest prywatny. Caddy
+przekazuje jej adresy `/asystent/*`. Gdy usługa nie działa, przycisku nie ma,
+a reszta strony działa normalnie. Podczas `npm run dev` wystarczy uruchomić ją
+na tym samym komputerze, na porcie 8200.
 
 ## Nowy projekt
 
